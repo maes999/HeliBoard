@@ -19,9 +19,11 @@ import helium314.keyboard.keyboard.internal.UniqueKeysCache
 import helium314.keyboard.keyboard.internal.keyboard_parser.LayoutParser
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyboardStateSelector
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
+import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
 import helium314.keyboard.latin.utils.ThaiGestureDecoder
@@ -499,6 +501,39 @@ f""", // no newline at the end
             else LayoutParser.parseSimpleString(content)
             data.flatten().forEach { key -> key.compute(params)?.toKeyParams(params) }
         }
+    }
+
+    @Test fun voiceInputReplacesLanguageSwitchForEnglishAndThaiOnly() {
+        val methodXml = File("src").resolve("main").resolve("res").resolve("xml")
+            .resolve("method.xml").readText()
+        val subtypeLayouts = Regex(
+            """<subtype\b(?=[^>]*android:languageTag="([^"]+)")(?=[^>]*android:imeSubtypeExtraValue="([^"]+)")[^>]*/>""",
+            setOf(RegexOption.DOT_MATCHES_ALL)
+        ).findAll(methodXml).associate { match ->
+            val attributes = match.groupValues
+            val extraValue = attributes[2]
+            val layoutSet = extraValue.split(",")
+                .firstOrNull { it.startsWith("KeyboardLayoutSet=") }
+                ?.substringAfter("=")
+            attributes[1] to LayoutType.getLayoutMap(layoutSet)
+        }
+        assertEquals("functional_keys_voice", subtypeLayouts["en-US"]?.get(LayoutType.FUNCTIONAL))
+        assertEquals("functional_keys_voice", subtypeLayouts["th"]?.get(LayoutType.FUNCTIONAL))
+        assertEquals(null, subtypeLayouts["en-GB"]?.get(LayoutType.FUNCTIONAL))
+
+        val content = File("src").resolve("main").resolve("assets").resolve("layouts")
+            .resolve("functional").resolve("functional_keys_voice.json").readText()
+        val bottomRow = LayoutParser.parseJsonString(content).last()
+        val languageKey = bottomRow[2] as KeyboardStateSelector
+        val voiceSelector = languageKey.languageKeyEnabled as KeyboardStateSelector
+        params.mId = params.mId.copy(languageSwitchKeyEnabled = true)
+        val languageSwitchReplacement = voiceSelector.alphabet!!.compute(params)!!.toKeyParams(params)
+        assertEquals(KeyCode.VOICE_INPUT, languageSwitchReplacement.mCode)
+        assertEquals("voice", languageSwitchReplacement.mIconName)
+        params.mId = params.mId.copy(languageSwitchKeyEnabled = false)
+        val hiddenLanguageSwitchReplacement = languageKey.alphabet!!.compute(params)!!.toKeyParams(params)
+        assertEquals(KeyCode.VOICE_INPUT, hiddenLanguageSwitchReplacement.mCode)
+        assertEquals("voice", hiddenLanguageSwitchReplacement.mIconName)
     }
 
     @Test fun simpleWithLabelPopupHasCode() {
