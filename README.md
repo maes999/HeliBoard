@@ -41,6 +41,7 @@ Does not use internet permission, and thus is 100% offline.
     <li>library not included in the app, as there is no compatible open source library available</li>
     <li>can be extracted from GApps packages ("<i>swypelibs</i>"), or downloaded <a href="https://github.com/erkserkserks/openboard/tree/46fdf2b550035ca69299ce312fa158e7ade36967/app/src/main/jniLibs">here</a> (click on the file and then "raw" or the tiny download button)</li>
   </ul>
+  <li>English (US) and Thai layouts use the bottom-row language-switch key position for voice input; other language layouts keep their existing key.</li>
   <li>Thai glide suggestions additionally match dictionary words against physical key positions,
     including shifted letters sharing a key (for example, โ and ด). Swipe directly through the
     shared key once; a circle is not required. This Thai-only supplement uses the installed main
