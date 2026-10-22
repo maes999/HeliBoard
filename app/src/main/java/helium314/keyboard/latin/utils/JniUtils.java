@@ -92,7 +92,7 @@ public final class JniUtils {
         }
 
         if (!sHaveGestureLib) {
-            // try loading google library, will fail unless the library is in system and this is a system app
+            // Prefer the Google library when available because it provides the complete gesture policy.
             try {
                 System.loadLibrary(JNI_LIB_NAME_GOOGLE);
                 sHaveGestureLib = true;
@@ -101,9 +101,10 @@ public final class JniUtils {
             }
         }
         if (!sHaveGestureLib) {
-            // try loading built-in library
+            // Fall back to HeliBoard's built-in library when Google glide typing is unavailable.
             try {
                 System.loadLibrary(JNI_LIB_NAME);
+                sHaveGestureLib = true;
             } catch (UnsatisfiedLinkError ul) {
                 Log.w(TAG, "Could not load native library " + JNI_LIB_NAME, ul);
             }

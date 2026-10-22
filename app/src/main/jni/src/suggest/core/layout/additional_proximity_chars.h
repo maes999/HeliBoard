@@ -39,6 +39,12 @@ class AdditionalProximityChars {
     static const int EN_US_ADDITIONAL_O[];
     static const int EN_US_ADDITIONAL_U_SIZE = 4;
     static const int EN_US_ADDITIONAL_U[];
+    struct AdditionalChar {
+        int primary;
+        int additional;
+    };
+    static const int THAI_ADDITIONAL_CHARS_SIZE = 37;
+    static const AdditionalChar THAI_ADDITIONAL_CHARS[THAI_ADDITIONAL_CHARS_SIZE];
 
     AK_FORCE_INLINE static bool isEnLocale(const std::vector<int> *locale) {
         const int NCHARS = NELEMS(LOCALE_EN_US);
@@ -53,28 +59,48 @@ class AdditionalProximityChars {
         return true;
     }
 
+    AK_FORCE_INLINE static bool isThaiLocale(const std::vector<int> *locale) {
+        return locale->size() >= 2 && (*locale)[0] == 't' && (*locale)[1] == 'h';
+    }
+
+    AK_FORCE_INLINE static const AdditionalChar *getThaiAdditionalChar(const int c) {
+        for (int i = 0; i < THAI_ADDITIONAL_CHARS_SIZE; ++i) {
+            if (THAI_ADDITIONAL_CHARS[i].primary == c) {
+                return &THAI_ADDITIONAL_CHARS[i];
+            }
+        }
+        return nullptr;
+    }
+
  public:
     static int getAdditionalCharsSize(const std::vector<int> *locale, const int c) {
-        if (!isEnLocale(locale)) {
-            return 0;
+        if (isThaiLocale(locale)) {
+            return getThaiAdditionalChar(c) ? 1 : 0;
         }
-        switch (c) {
-        case 'a':
-            return EN_US_ADDITIONAL_A_SIZE;
-        case 'e':
-            return EN_US_ADDITIONAL_E_SIZE;
-        case 'i':
-            return EN_US_ADDITIONAL_I_SIZE;
-        case 'o':
-            return EN_US_ADDITIONAL_O_SIZE;
-        case 'u':
-            return EN_US_ADDITIONAL_U_SIZE;
-        default:
-            return 0;
+        if (isEnLocale(locale)) {
+            switch (c) {
+            case 'a':
+                return EN_US_ADDITIONAL_A_SIZE;
+            case 'e':
+                return EN_US_ADDITIONAL_E_SIZE;
+            case 'i':
+                return EN_US_ADDITIONAL_I_SIZE;
+            case 'o':
+                return EN_US_ADDITIONAL_O_SIZE;
+            case 'u':
+                return EN_US_ADDITIONAL_U_SIZE;
+            default:
+                return 0;
+            }
         }
+        return 0;
     }
 
     static const int *getAdditionalChars(const std::vector<int> *locale, const int c) {
+        if (isThaiLocale(locale)) {
+            const AdditionalChar *additionalChar = getThaiAdditionalChar(c);
+            return additionalChar ? &additionalChar->additional : nullptr;
+        }
         if (!isEnLocale(locale)) {
             return 0;
         }

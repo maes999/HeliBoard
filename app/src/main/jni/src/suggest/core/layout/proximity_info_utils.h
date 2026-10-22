@@ -179,35 +179,33 @@ class ProximityInfoUtils {
             }
             const int additionalProximitySize =
                     AdditionalProximityChars::getAdditionalCharsSize(locale, primaryKey);
-            if (additionalProximitySize > 0) {
+            if (additionalProximitySize > 0 && insertPos < MAX_PROXIMITY_CHARS_SIZE) {
                 proximities[insertPos++] = ADDITIONAL_PROXIMITY_CHAR_DELIMITER_CODE;
-                if (insertPos >= MAX_PROXIMITY_CHARS_SIZE) {
+                if (insertPos < MAX_PROXIMITY_CHARS_SIZE) {
+                    const int *additionalProximityChars =
+                            AdditionalProximityChars::getAdditionalChars(locale, primaryKey);
+                    for (int j = 0; j < additionalProximitySize; ++j) {
+                        const int ac = additionalProximityChars[j];
+                        int k = 0;
+                        for (; k < insertPos; ++k) {
+                            if (ac == proximities[k]) {
+                                break;
+                            }
+                        }
+                        if (k < insertPos) {
+                            continue;
+                        }
+                        if (insertPos >= MAX_PROXIMITY_CHARS_SIZE) {
+                            break;
+                        }
+                        proximities[insertPos++] = ac;
+                    }
+                }
+                if (insertPos > MAX_PROXIMITY_CHARS_SIZE) {
                     if (DEBUG_DICT) {
                         ASSERT(false);
                     }
                     return;
-                }
-
-                const int *additionalProximityChars =
-                        AdditionalProximityChars::getAdditionalChars(locale, primaryKey);
-                for (int j = 0; j < additionalProximitySize; ++j) {
-                    const int ac = additionalProximityChars[j];
-                    int k = 0;
-                    for (; k < insertPos; ++k) {
-                        if (ac == proximities[k]) {
-                            break;
-                        }
-                    }
-                    if (k < insertPos) {
-                        continue;
-                    }
-                    proximities[insertPos++] = ac;
-                    if (insertPos >= MAX_PROXIMITY_CHARS_SIZE) {
-                        if (DEBUG_DICT) {
-                            ASSERT(false);
-                        }
-                        return;
-                    }
                 }
             }
         }

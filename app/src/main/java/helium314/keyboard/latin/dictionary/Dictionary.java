@@ -7,6 +7,8 @@
 package helium314.keyboard.latin.dictionary;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 import helium314.keyboard.latin.NgramContext;
@@ -14,6 +16,7 @@ import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 import helium314.keyboard.latin.common.ComposedData;
 import helium314.keyboard.latin.makedict.WordProperty;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
+import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 
 /**
  * Abstract base class for a dictionary that can do a fuzzy search for words based on a set of key
@@ -104,6 +107,14 @@ public abstract class Dictionary {
      */
     public int getFrequency(final String word) {
         return NOT_A_PROBABILITY;
+    }
+
+    public List<ThaiGestureDecoder.Word> getThaiGestureWords() {
+        return Collections.emptyList();
+    }
+
+    public List<ThaiGestureDecoder.Word> getWordsForEditing() {
+        return getThaiGestureWords();
     }
 
     /**

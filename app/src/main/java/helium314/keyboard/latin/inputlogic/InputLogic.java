@@ -547,6 +547,7 @@ public final class InputLogic {
 
     public void onStartBatchInput(final SettingsValues settingsValues,
             final KeyboardSwitcher keyboardSwitcher, final LatinIME.UIHandler handler) {
+        mDictionaryFacilitator.setThaiGestureLayout(keyboardSwitcher.getThaiGestureLayout());
         mWordBeingCorrectedByCursor = null;
         mInputLogicHandler.onStartBatchInput();
         handler.showGesturePreviewAndSetSuggestions(SuggestedWords.getEmptyBatchInstance(), false);
@@ -2328,7 +2329,15 @@ public final class InputLogic {
      */
     public void onUpdateTailBatchInputCompleted(final SettingsValues settingsValues,
             final SuggestedWords suggestedWords, final KeyboardSwitcher keyboardSwitcher) {
+        if (ScriptUtils.SCRIPT_THAI.equals(keyboardSwitcher.getCurrentKeyboardScript())) {
+            mSuggestedWords = suggestedWords;
+            mLatinIME.setSuggestions(suggestedWords);
+        }
         final String batchInputText = suggestedWords.isEmpty() ? null : suggestedWords.getWord(0);
+        if (DebugFlags.DEBUG_ENABLED) {
+            Log.d(TAG, "Gesture ranking word: ["
+                    + (batchInputText == null ? "<empty>" : batchInputText) + "]");
+        }
         if (TextUtils.isEmpty(batchInputText)) {
             return;
         }
@@ -2449,6 +2458,9 @@ public final class InputLogic {
         if (DebugFlags.DEBUG_ENABLED) {
             startTimeMillis = SystemClock.elapsedRealtime();
             Log.d(TAG, "commitChosenWord() : [" + chosenWord + "]");
+            Log.d(TAG, "Gesture final word: [" + chosenWord + "]");
+                Log.d(TAG, "Gesture final vs batch suggestions: final [" + chosenWord
+                    + "], batch " + mSuggestedWords);
         }
         // essentially reverted https://github.com/lineageos/android_packages_inputmethods_LatinIME/commit/ee6de1466bc98e27bd414c9a7451f2aee3f9e721
         // can't find any drawback (performance, neither when setting nor when reading)

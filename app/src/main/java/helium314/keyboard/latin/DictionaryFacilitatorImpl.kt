@@ -27,6 +27,7 @@ import helium314.keyboard.latin.dictionary.DictionaryFactory
 import helium314.keyboard.latin.dictionary.DictionaryStats
 import helium314.keyboard.latin.dictionary.ExpandableBinaryDictionary
 import helium314.keyboard.latin.dictionary.UserBinaryDictionary
+import helium314.keyboard.latin.database.WordPriorityDatabase
 import helium314.keyboard.latin.permissions.PermissionsUtil
 import helium314.keyboard.latin.personalization.UserHistoryDictionary
 import helium314.keyboard.latin.settings.Settings
@@ -34,12 +35,14 @@ import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.SuggestionResults
+import helium314.keyboard.latin.utils.ThaiGestureDecoder
 import helium314.keyboard.latin.utils.getSecondaryLocales
 import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import android.database.SQLException
 import java.io.File
 import java.io.IOException
 import java.util.Locale
@@ -57,6 +60,17 @@ import java.util.concurrent.TimeUnit
  * a client for interacting with dictionaries.
  */
 class DictionaryFacilitatorImpl : DictionaryFacilitator {
+    @Volatile
+    private var thaiWordDatabase: WordPriorityDatabase? = null
+    @Volatile
+    private var thaiPrioritiesLoaded = CountDownLatch(0)
+    @Volatile
+    private var thaiGestureLayout: Map<Int, ThaiGestureDecoder.KeyPosition> = emptyMap()
+    private val thaiGestureDecoder = ThaiGestureDecoder()
+
+    override fun setThaiGestureLayout(layout: Map<Int, ThaiGestureDecoder.KeyPosition>) {
+        thaiGestureLayout = layout.toMap()
+    }
     private var dictionaryGroups = listOf(DictionaryGroup())
 
     @Volatile
@@ -136,6 +150,23 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         listener: DictionaryInitializationListener?
     ) {
         Log.i(TAG, "resetDictionaries, force reloading main dictionary: $forceReloadMainDictionary")
+        run {
+            val database = WordPriorityDatabase.get(context)
+            thaiWordDatabase = database
+            val loaded = CountDownLatch(1)
+            thaiPrioritiesLoaded = loaded
+            scope.launch(Dispatchers.IO) {
+                try {
+                    database.initialize()
+                } catch (e: SQLException) {
+                    Log.e(TAG, "Could not load word priorities and exclusions", e)
+                } catch (e: IllegalArgumentException) {
+                    Log.e(TAG, "Could not migrate word priorities", e)
+                } finally {
+                    loaded.countDown()
+                }
+            }
+        }
 
         val locales = getUsedLocales(newLocale, context)
 
@@ -488,6 +519,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     ): SuggestionResults {
         val proximityInfoHandle = keyboard.proximityInfo.nativeProximityInfo
         val weightOfLangModelVsSpatialModel = floatArrayOf(Dictionary.NOT_A_WEIGHT_OF_LANG_MODEL_VS_SPATIAL_MODEL)
+        if (composedData.mIsBatchMode) thaiPrioritiesLoaded.await()
 
         val waitForOtherDicts = if (dictionaryGroups.size == 1) null else CountDownLatch(dictionaryGroups.size - 1)
         val suggestionsArray = Array<List<SuggestedWordInfo>?>(dictionaryGroups.size) { null }
@@ -513,6 +545,38 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         includeAtLeastTwoWordSuggestions(suggestionResults, suggestionsArray, composedData.mTypedWord)
 
+        if (composedData.mIsBatchMode && dictionaryGroups[0].locale.language == "th") {
+            val matchStart = android.os.SystemClock.elapsedRealtime()
+            val dictionary = dictionaryGroups[0].getDict(Dictionary.TYPE_MAIN)
+            val pointers = composedData.mInputPointers
+            thaiPrioritiesLoaded.await()
+            val priorities = thaiWordDatabase?.getPriorities(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
+            val customWords = thaiWordDatabase?.getCustomWords(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
+            val matches = thaiGestureDecoder.match(
+                dictionary?.thaiGestureWords.orEmpty(), thaiGestureLayout,
+                pointers.xCoordinates, pointers.yCoordinates, pointers.pointerSize,
+                settingsValuesForSuggestion.mBlockPotentiallyOffensive, priorities, customWords,
+                thaiWordDatabase?.getExcludedWords(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
+            ).filterNot { isBlacklisted(it.word.text) }.distinctBy { it.word.text }
+            if (matches.isNotEmpty()) {
+                val highestScore = suggestionResults.firstOrNull()?.mScore ?: 1_000_000
+                matches.forEachIndexed { index, match ->
+                    suggestionResults.removeAll { it.word == match.word.text }
+                    suggestionResults.add(SuggestedWordInfo(
+                        match.word.text, "", (highestScore.toLong() + 1000 - index).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                        SuggestedWordInfo.KIND_CORRECTION, dictionary ?: Dictionary.DICTIONARY_USER_TYPED,
+                        SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE
+                    ))
+                }
+            }
+            if (helium314.keyboard.latin.define.DebugFlags.DEBUG_ENABLED)
+                Log.d(TAG, "Thai physical gesture: points=${pointers.pointerSize}, " +
+                    "words=${dictionary?.thaiGestureWords?.size ?: 0}, customWords=${customWords.size}, " +
+                    "keys=${thaiGestureLayout.size}, ms=${android.os.SystemClock.elapsedRealtime() - matchStart}, " +
+                    "matches=${matches.map { "${it.word.text}:cost=${it.cost}," +
+                        "frequency=${priorities[it.word.text]?.frequency ?: it.word.frequency}," +
+                        "boost=${priorities[it.word.text]?.boost ?: 0f},rank=${it.rankingCost(priorities)}" }}")
+        }
         return suggestionResults
     }
 
@@ -522,6 +586,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
         val suggestions = ArrayList<SuggestedWordInfo>()
+        val excludedWords = if (composedData.mIsBatchMode)
+            thaiWordDatabase?.getExcludedWords(dictGroup.locale.toLanguageTag()).orEmpty()
+        else emptySet()
         val weightForLocale = dictGroup.getWeightForLocale(dictionaryGroups, composedData.mIsBatchMode)
         for (dictType in DictionaryFacilitator.ALL_DICTIONARY_TYPES) {
             val dictionary = dictGroup.getDict(dictType) ?: continue
@@ -538,6 +605,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
             for (info in dictionarySuggestions) {
                 val word = info.word
+                if (word in excludedWords) continue
                 if (isBlacklisted(word) || SupportedEmojis.isUnsupported(word)) // don't add blacklisted words and unsupported emojis
                     continue
                 if (checkForGarbage

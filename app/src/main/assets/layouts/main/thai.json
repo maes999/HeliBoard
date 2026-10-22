@@ -143,10 +143,6 @@
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": ".", "labelFlags": 48 },
       "default": { "label": "ง" }
-    },
-    { "$": "shift_state_selector",
-      "manualOrLocked": { "label": "ฅ" },
-      "default": { "label": "ฃ" }
     }
   ],
   [

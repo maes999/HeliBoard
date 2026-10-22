@@ -13,8 +13,11 @@ import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 import helium314.keyboard.latin.common.ComposedData;
 import helium314.keyboard.latin.makedict.WordProperty;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
+import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -31,12 +34,48 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
     private final ReentrantReadWriteLock mLock = new ReentrantReadWriteLock();
 
     private final BinaryDictionary mBinaryDictionary;
+    private final List<ThaiGestureDecoder.Word> mThaiGestureWords;
 
     public ReadOnlyBinaryDictionary(final String filename, final long offset, final long length,
             final boolean useFullEditDistance, final Locale locale, final String dictType) {
         super(dictType, locale);
         mBinaryDictionary = new BinaryDictionary(filename, offset, length, useFullEditDistance,
                 locale, dictType, false /* isUpdatable */);
+        mThaiGestureWords = "th".equals(locale.getLanguage()) ? readWordCatalog() : Collections.emptyList();
+    }
+
+    private List<ThaiGestureDecoder.Word> readWordCatalog() {
+        final ArrayList<ThaiGestureDecoder.Word> words = new ArrayList<>();
+        if (TYPE_MAIN.equals(mDictType) && mBinaryDictionary.isValidDictionary()) {
+            int token = 0;
+            do {
+                final BinaryDictionary.GetNextWordPropertyResult next =
+                        mBinaryDictionary.getNextWordProperty(token);
+                final WordProperty word = next.mWordProperty;
+                if (!word.mIsNotAWord && !word.mIsBeginningOfSentence
+                        && !word.mWord.isEmpty() && word.mProbabilityInfo.mProbability >= 0) {
+                    words.add(new ThaiGestureDecoder.Word(
+                            word.mWord, word.mProbabilityInfo.mProbability, word.mIsPossiblyOffensive));
+                }
+                token = next.mNextToken;
+            } while (token != 0);
+        }
+        return Collections.unmodifiableList(words);
+    }
+
+    @Override
+    public List<ThaiGestureDecoder.Word> getWordsForEditing() {
+        mLock.readLock().lock();
+        try {
+            return "th".equals(mLocale.getLanguage()) ? mThaiGestureWords : readWordCatalog();
+        } finally {
+            mLock.readLock().unlock();
+        }
+    }
+
+    @Override
+    public List<ThaiGestureDecoder.Word> getThaiGestureWords() {
+        return mThaiGestureWords;
     }
 
     public boolean isValidDictionary() {

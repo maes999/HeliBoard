@@ -8,6 +8,40 @@
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
+    <string name="thai_word_priorities">Word priorities</string>
+    <string name="thai_word_priorities_summary">Browse dictionaries by language, edit priorities, and back up or restore your database</string>
+    <string name="thai_word_priorities_reset">Reset all</string>
+    <string name="thai_words_description">Choose a language and search by word prefix. Tap a word to edit its priority or exclude it from swipe suggestions, or add a custom word. Original dictionaries stay unchanged. Backups include custom words, priorities, and exclusions for all loaded languages. Automatic learning is not enabled here.</string>
+    <string name="word_excluded">Excluded from swipe suggestions</string>
+    <string name="word_exclude_swipe">Exclude from swipe suggestions</string>
+    <string name="word_allow_swipe">Allow in swipe suggestions</string>
+    <string name="word_exclude_help">Exclusion applies on the next swipe in this language, including native suggestions. The original dictionary is untouched. Tap typing is unaffected. Excluded words remain searchable here; use Show edited only to find them. Allowing a word again keeps its frequency and boost.</string>
+    <string name="word_priorities_non_thai">Custom words and priorities for this language can be edited and backed up, but only Thai swipe ranking currently uses them. Word exclusions work for swipe suggestions in all languages.</string>
+    <string name="custom_word_add">Add word</string>
+    <string name="custom_word_edit">Edit or delete custom word</string>
+    <string name="custom_word_source">Custom word · Frequency: %1$d</string>
+    <string name="custom_word_frequency">Custom frequency (0–255)</string>
+    <string name="custom_word_help">Enter one word of 1–48 characters, without spaces or control characters. Thai swipe words must contain Thai letters and marks only. Characters absent from the selected keyboard cannot be swiped. Words already in the catalog should use priority overrides instead. If a later dictionary adds the same spelling, its baseline entry takes precedence. Renaming removes the old priority override; deleting removes only this custom word and its override. Thai changes apply on the next swipe, not tap typing.</string>
+    <string name="custom_word_delete_confirm">Delete custom word “%1$s” and its priority override? An installed dictionary entry with the same spelling, if present, will remain.</string>
+    <string name="thai_words_search">Search words by prefix</string>
+    <string name="thai_words_count">%1$d matches · %2$d dictionary words</string>
+    <string name="thai_words_values">Dictionary: %1$s · Override: %2$s · Boost: %3$s</string>
+    <string name="thai_words_absent">not installed</string>
+    <string name="thai_words_original">Original dictionary frequency: %1$s</string>
+    <string name="thai_words_frequency">Frequency override (0–255, blank = baseline)</string>
+    <string name="thai_words_boost">Boost (-0.8 to 0.8)</string>
+    <string name="thai_words_edit_help">Positive boosts favor this word; negative boosts discourage it. Start small (for example, 0.05). Use a decimal point. Edits cannot bypass poor-path or offensive-word filtering. Restore default removes this override.</string>
+    <string name="thai_words_restore_default">Restore default</string>
+    <string name="thai_words_close">Close</string>
+    <string name="thai_words_show_all">Show all words</string>
+    <string name="thai_words_show_edited">Show edited only</string>
+    <string name="thai_words_refresh">Refresh dictionary</string>
+    <string name="thai_words_previous">Previous</string>
+    <string name="thai_words_next">Next</string>
+    <string name="thai_words_reset_confirm">Remove all manual frequency overrides and boosts for the selected language? Catalogs, custom words, exclusions, and other languages will be kept.</string>
+    <string name="thai_words_restore_confirm">Replace the word catalogs, custom words, priorities, and exclusions for ALL languages with this backup? This cannot be undone. Backups older than version 3 clear exclusions; version 1 also clears custom words. Other settings and dictionary binaries are not affected.</string>
+    <string name="thai_words_backup_done">Word catalogs, custom words, priorities, and exclusions for all loaded languages backed up successfully.</string>
+    <string name="thai_words_error">Word database operation failed: %1$s</string>
     <!-- Name of Android spell checker service. The app name should not be translated. -->
     <string name="spell_checker_service_name">HeliBoard Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->

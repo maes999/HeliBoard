@@ -8,9 +8,11 @@ import helium314.keyboard.latin.SuggestedWords;
 import helium314.keyboard.latin.common.ComposedData;
 import helium314.keyboard.latin.makedict.WordProperty;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
+import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.List;
 
 /*
  * For Korean dictionary, there are too many cases of characters to store on dictionary, which makes it slow.
@@ -26,6 +28,16 @@ public class KoreanDictionary extends Dictionary {
     public KoreanDictionary(Dictionary dictionary) {
         super(dictionary.mDictType, dictionary.mLocale);
         mDictionary = dictionary;
+    }
+
+    @Override
+    public List<ThaiGestureDecoder.Word> getWordsForEditing() {
+        final ArrayList<ThaiGestureDecoder.Word> words = new ArrayList<>();
+        for (final ThaiGestureDecoder.Word word : mDictionary.getWordsForEditing()) {
+            words.add(new ThaiGestureDecoder.Word(
+                    processOutput(word.getText()), word.getFrequency(), word.getOffensive()));
+        }
+        return words;
     }
 
     private String processInput(String input) {

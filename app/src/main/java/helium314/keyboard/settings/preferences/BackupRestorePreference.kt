@@ -21,6 +21,7 @@ import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.database.Database
+import helium314.keyboard.latin.database.WordPriorityDatabase
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
 import helium314.keyboard.latin.utils.ExecutorUtils
@@ -50,6 +51,7 @@ import androidx.core.content.edit
 import helium314.keyboard.latin.checkVersionUpgrade
 import helium314.keyboard.latin.transferOldPinnedClips
 import helium314.keyboard.latin.utils.IntentUtils
+import helium314.keyboard.latin.utils.ThaiGestureWordPriorities
 
 @Composable
 fun BackupRestorePreference(setting: Setting) {
@@ -150,6 +152,9 @@ private fun backupLauncher(onError: (String) -> Unit): ManagedActivityResultLaun
                     zipStream.putNextEntry(ZipEntry(PROTECTED_PREFS_FILE_NAME))
                     settingsToJsonStream(ctx.protectedPrefs().all, zipStream)
                     zipStream.closeEntry()
+                    zipStream.putNextEntry(ZipEntry(WordPriorityDatabase.BACKUP_FILE))
+                    zipStream.write(WordPriorityDatabase.get(ctx).exportBackup().toByteArray(Charsets.UTF_8))
+                    zipStream.closeEntry()
                     zipStream.close()
                 }
             } catch (t: Throwable) {
@@ -176,6 +181,8 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
             val deviceProtectedFilesDir = DeviceProtectedUtils.getFilesDir(ctx)
             val filesDir2 = File(filesDir.absolutePath + "2")
             val deviceProtectedFilesDir2 = File(deviceProtectedFilesDir.absolutePath + "2")
+            var wordPriorityBackup: String? = null
+            var preferencesRestored = false
             filesDir.renameTo(filesDir2)
             deviceProtectedFilesDir2.renameTo(deviceProtectedFilesDir2)
             try {
@@ -199,10 +206,14 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                                     Log.w("AdvancedScreen", "skipping unsafe backup entry ${entry.name}")
                                 }
                                 anyMatch = true
+                            } else if (entry.name == WordPriorityDatabase.BACKUP_FILE) {
+                                wordPriorityBackup = WordPriorityDatabase.readBackup(zip)
+                                anyMatch = true
                             } else if (entry.name == Database.NAME) {
                                 anyMatch = true
                                 FileUtils.copyStreamToNewFile(zip, restoredDb)
                             } else if (entry.name == PREFS_FILE_NAME) {
+                                preferencesRestored = true
                                 val prefLines = String(zip.readBytes()).split("\n")
                                 val prefs = ctx.prefs()
                                 prefs.edit { clear() }
@@ -224,6 +235,13 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                     throw Exception("nothing to restore in the given file")
 
                 Database.copyFromDb(restoredDb, ctx)
+                val wordBackup = wordPriorityBackup
+                if (wordBackup != null)
+                    WordPriorityDatabase.get(ctx).restoreBackup(wordBackup)
+                else if (preferencesRestored)
+                    WordPriorityDatabase.get(ctx).restoreLegacyPriorities(
+                        ctx.prefs().getString(ThaiGestureWordPriorities.PREF_KEY, "").orEmpty()
+                    )
                 filesDir2.deleteRecursively()
                 deviceProtectedFilesDir2.deleteRecursively()
                 if (Looper.myLooper() == null)

@@ -11,12 +11,14 @@ import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 import helium314.keyboard.latin.common.ComposedData;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
 import helium314.keyboard.latin.utils.Log;
+import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Locale;
+import java.util.List;
 
 /**
  * Class for a collection of dictionaries that behave like one dictionary.
@@ -25,6 +27,7 @@ public final class DictionaryCollection extends Dictionary {
     private final String TAG = DictionaryCollection.class.getSimpleName();
     private final ArrayList<Dictionary> mDictionaries;
     private final float[] mWeights;
+    private final List<ThaiGestureDecoder.Word> mThaiGestureWords;
 
     public DictionaryCollection(final String dictType, final Locale locale,
             final Collection<Dictionary> dictionaries, final float[] weights) {
@@ -36,6 +39,21 @@ public final class DictionaryCollection extends Dictionary {
             Arrays.fill(mWeights, 1f);
             Log.w(TAG, "got weights array of length " + weights.length + ", expected "+mDictionaries.size());
         } else mWeights = weights;
+        final ArrayList<ThaiGestureDecoder.Word> words = new ArrayList<>();
+        for (final Dictionary dictionary : mDictionaries) words.addAll(dictionary.getThaiGestureWords());
+        mThaiGestureWords = Collections.unmodifiableList(words);
+    }
+
+    @Override
+    public List<ThaiGestureDecoder.Word> getThaiGestureWords() {
+        return mThaiGestureWords;
+    }
+
+    @Override
+    public List<ThaiGestureDecoder.Word> getWordsForEditing() {
+        final ArrayList<ThaiGestureDecoder.Word> words = new ArrayList<>();
+        for (final Dictionary dictionary : mDictionaries) words.addAll(dictionary.getWordsForEditing());
+        return words;
     }
 
     @Override

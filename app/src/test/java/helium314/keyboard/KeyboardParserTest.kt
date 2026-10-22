@@ -24,6 +24,8 @@ import helium314.keyboard.latin.RichInputMethodSubtype
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
+import helium314.keyboard.latin.utils.ThaiGestureDecoder
+import helium314.keyboard.latin.utils.ThaiGestureWordPriorities
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -547,6 +549,76 @@ f""", // no newline at the end
         }
         // but unfortunately the following does work:
         LayoutParser.parseSimpleString("a|!code/-11000").flatMap { row -> row.mapNotNull { it.compute(params) } }.single()
+    }
+
+    @Test fun thaiGestureMappingUsesActualBaseAndShiftedLayout() {
+        val content = File("src").resolve("main").resolve("assets").resolve("layouts")
+            .resolve("main").resolve("thai.json").readText()
+        fun parsedKeyboard(element: KeyboardElement): Keyboard {
+            params.mId = KeyboardLayoutSet.getFakeKeyboardId(element)
+            val keys = LayoutParser.parseJsonString(content).flatMapIndexed { row, data ->
+                data.mapIndexedNotNull { column, key ->
+                    key.compute(params)?.toKeyParams(params)?.apply {
+                        xPos = column * 100f
+                        yPos = row * 100f
+                        mWidth = 100f
+                        mAbsoluteWidth = 100f
+                        mAbsoluteHeight = 100f
+                    }?.createKey()
+                }
+            }
+            return org.mockito.Mockito.mock(Keyboard::class.java).also {
+                org.mockito.Mockito.`when`(it.sortedKeys).thenReturn(keys)
+            }
+        }
+        val base = parsedKeyboard(KeyboardElement.ALPHABET)
+        val shifted = parsedKeyboard(KeyboardElement.ALPHABET_MANUAL_SHIFTED)
+        val layout = ThaiGestureDecoder.layout(base, shifted)
+        assertTrue(layout.containsKey(0x0E42))
+        assertEquals(layout[0x0E14], layout[0x0E42])
+        assertEquals(layout[0x0E49], layout[0x0E47])
+        val word = "\u0E42\u0E14\u0E22"
+        val path = ThaiGestureDecoder.physicalPath(word, layout)
+        assertEquals(2, path.size)
+        val matches = ThaiGestureDecoder().match(
+            listOf(ThaiGestureDecoder.Word(word, 220, false)), layout,
+            intArrayOf(path.first().x.toInt(), path.last().x.toInt()),
+            intArrayOf(path.first().y.toInt(), path.last().y.toInt()), 2, true
+        )
+        assertEquals(word, matches.first().word.text)
+        val normalWord = "\u0E40\u0E1B\u0E47\u0E19"
+        val normalPath = ThaiGestureDecoder.physicalPath(normalWord, layout)
+        val normalMatches = ThaiGestureDecoder().match(
+            listOf(
+                ThaiGestureDecoder.Word(normalWord, 220, false),
+                ThaiGestureDecoder.Word("\u0E40\u0E1B\u0E49\u0E19", 40, false)
+            ), layout, normalPath.map { it.x.toInt() }.toIntArray(),
+            normalPath.map { it.y.toInt() }.toIntArray(), normalPath.size, true
+        )
+        assertEquals(normalWord, normalMatches.first().word.text)
+        val ambiguousPairs = listOf(
+            "\u0E08\u0E39\u0E1A" to "\u0E08\u0E38\u0E1A",
+            "\u0E0B\u0E37\u0E49\u0E2D" to "\u0E27\u0E37\u0E49\u0E2D",
+            "\u0E23\u0E32\u0E28\u0E35" to "\u0E23\u0E32\u0E2A\u0E35"
+        )
+        for ((preferred, alternative) in ambiguousPairs) {
+            val preferredPath = ThaiGestureDecoder.physicalPath(preferred, layout)
+            assertEquals(preferredPath, ThaiGestureDecoder.physicalPath(alternative, layout))
+            val decoder = ThaiGestureDecoder()
+            val words = listOf(
+                ThaiGestureDecoder.Word(preferred, 50, false),
+                ThaiGestureDecoder.Word(alternative, 200, false)
+            )
+            fun ranked(priorities: Map<String, ThaiGestureWordPriorities.Priority>) =
+                decoder.match(words, layout,
+                    preferredPath.map { it.x.toInt() }.toIntArray(),
+                    preferredPath.map { it.y.toInt() }.toIntArray(),
+                    preferredPath.size, true, priorities)
+            assertEquals(alternative, ranked(emptyMap()).first().word.text)
+            val priorities = ThaiGestureWordPriorities.parse("$preferred 255 0.05")
+            assertEquals(preferred, ranked(priorities).first().word.text)
+            assertEquals(alternative, ranked(emptyMap()).first().word.text)
+        }
     }
 
     private data class Expected(

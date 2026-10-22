@@ -13,6 +13,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import helium314.keyboard.settings.preferences.WordPriorityEditor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,10 +63,18 @@ fun DictionaryScreen(
     val dictionaryLocales = listOf<Locale?>(null) + getDictionaryLocales(ctx).sortedWith(comparer)
     var selectedLocale: Locale? by remember { mutableStateOf(null) }
     var showAddDictDialog by remember { mutableStateOf(false) }
+    var showWordPriorities by remember { mutableStateOf(false) }
     val dictPicker = dictionaryFilePicker(selectedLocale)
     SearchScreen(
         onClickBack = onClickBack,
-        title = { Text(stringResource(R.string.dictionary_settings_category)) },
+        title = {
+            Column {
+                Text(stringResource(R.string.dictionary_settings_category))
+                TextButton(onClick = { showWordPriorities = true }) {
+                    Text(stringResource(R.string.thai_word_priorities))
+                }
+            }
+        },
         filteredItems = { term ->
             if (term.isBlank()) dictionaryLocales
             else dictionaryLocales.filter { loc ->
@@ -131,6 +141,8 @@ fun DictionaryScreen(
             locale = selectedLocale!!
         )
     }
+    if (showWordPriorities)
+        WordPriorityEditor(stringResource(R.string.thai_word_priorities)) { showWordPriorities = false }
 }
 
 /** @return list of user dictionary files and whether an internal dictionary exists */

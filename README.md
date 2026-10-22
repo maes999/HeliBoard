@@ -41,6 +41,68 @@ Does not use internet permission, and thus is 100% offline.
     <li>library not included in the app, as there is no compatible open source library available</li>
     <li>can be extracted from GApps packages ("<i>swypelibs</i>"), or downloaded <a href="https://github.com/erkserkserks/openboard/tree/46fdf2b550035ca69299ce312fa158e7ade36967/app/src/main/jniLibs">here</a> (click on the file and then "raw" or the tiny download button)</li>
   </ul>
+  <li>Thai glide suggestions additionally match dictionary words against physical key positions,
+    including shifted letters sharing a key (for example, โ and ด). Swipe directly through the
+    shared key once; a circle is not required. This Thai-only supplement uses the installed main
+    Thai dictionary and the selected layout's base and shifted key geometry, and runs for both
+    live preview and final suggestions. Ambiguous shapes are ranked by path fit and dictionary
+    frequency; vocabulary quality still depends on the installed dictionary.
+    Under Settings → Dictionaries → Word priorities (also accessible from Glide typing),
+    select a language, browse/search its dictionary before typing, and tap a word to edit its
+    priority. The SQLite catalog is built on a worker thread from that installed main dictionary;
+    use Refresh dictionary after changing dictionaries. Catalogs are loaded on demand, not all
+    languages at startup. Language tags isolate identically spelled words and their priorities.
+    Original frequencies stay separate from manual overrides. Frequency overrides are 0–255
+    (leave blank to retain the dictionary frequency); boosts are -0.8–0.8, with positive values
+    favoring the word. Existing text-format priorities are migrated once without changing their
+    values into the Thai catalog. Overrides and custom words affect Thai glide ranking only;
+    other languages can be browsed, edited, and backed up but are explicitly labeled as not
+    affecting suggestions yet. Overrides apply to installed and custom words on the next
+    swipe, for preview and final ranking, and do not bypass
+    path-fit or offensive-word filtering. Restore default removes one override; Reset all
+    removes overrides for the selected language after confirmation, keeping custom words.
+    To hide an unwanted dictionary word without editing the original dictionary, tap it and
+    choose Exclude from swipe suggestions. Exclusions apply to both native and Thai-template
+    swipe suggestions, in preview and final results, for the selected language. Tap typing is
+    unchanged. Excluded entries remain searchable (including Show edited only); choose
+    Allow in swipe suggestions to undo. Their original frequencies and manual priorities are
+    retained. Exclusions are independent of custom-word deletion/renaming and priority resets,
+    survive catalog refresh and restart, and are cached in memory without per-swipe SQL.
+    Add word creates a custom entry with its own baseline frequency (0–255). Tap a custom
+    entry, then Edit or delete custom word, to change its spelling/frequency or delete it.
+    Custom words accept 1–48 UTF-16 characters without spaces or control characters; Thai
+    swipe entries accept Thai letters and marks only, and all letters must exist on the active
+    layout. Duplicate installed words should use overrides instead. Renaming a custom word
+    removes its old priority override; deletion removes the entry and its override but never
+    an installed dictionary word. Catalog refresh preserves custom words. Custom entries
+    never override the installed dictionary's offensive classification or duplicate spelling:
+    if a later dictionary adds that spelling, its entry is used and priority overrides still apply.
+    Thai custom templates
+    use a separate cache: adding/removing custom words does not rebuild the main vocabulary.
+    Backup exports all loaded language catalogs, priorities, custom words, and exclusions as versioned
+    JSON (version 3); Restore replaces all languages
+    transactionally after confirmation and validation
+    (maximum file size 32 MiB). The main settings ZIP backup also includes this logical database
+    export. The baseline dictionary binary is not included in the JSON: install the same
+    dictionaries on the destination device for equivalent gesture vocabulary. Overrides for
+    absent words are retained but cannot create swipe candidates unless explicitly added as
+    custom words. Version 1 and 2 backups are supported; restoring either clears exclusions.
+    Restoring version 1 (Stage 1) clears custom words
+    because they are absent from that backup. Manual priorities and custom words are
+    cached for ranking: no SQLite queries or writes occur during a warm swipe. Search results
+    are paged in groups of 100. These settings do not change tap typing or the dictionary binary;
+    automatic learning is not enabled. The Thai matcher groups templates by their physical
+    start/end positions, rejects incompatible groups before scoring, and shares resampled
+    geometry among words with the same physical path. Template rebuilds release obsolete
+    caches first and consume temporary path groups progressively to reduce peak heap usage;
+    variant arrays retain only the required entries. The normal Android heap limit is unchanged.
+    Equivalent layouts reuse the existing templates. It still uses the same thresholds,
+    penalties, frequencies, overrides, tie order, and eight-result limit. This is a performance
+    change, not a language-model or accuracy change; new context ranking remains deferred.
+    Regression tests compare complete results and floating-point costs against the previous
+    exhaustive matcher, including custom words and omitted marks. A synthetic 87,329-word
+    JVM benchmark measures cold setup and warm median matching separately; phone latency
+    should be checked using the existing Thai physical gesture timing logs.</li>
   <li>Clipboard history</li>
   <li>One-handed mode</li>
   <li>Split keyboard</li>

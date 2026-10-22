@@ -59,6 +59,7 @@ import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.RecapitalizeMode;
 import helium314.keyboard.latin.utils.ResourceUtils;
 import helium314.keyboard.latin.utils.ScriptUtils;
+import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional;
 import helium314.keyboard.latin.utils.ToolbarMode;
 
@@ -181,6 +182,17 @@ public final class KeyboardSwitcher {
         if (getKeyboard() != null || isShowingEmojiPalettes() || isShowingClipboardHistory()) {
             mState.onSaveKeyboardState();
         }
+    }
+
+    public java.util.Map<Integer, ThaiGestureDecoder.KeyPosition>
+            getThaiGestureLayout() {
+        if (mKeyboardLayoutSet == null
+                || !ScriptUtils.SCRIPT_THAI.equals(mKeyboardLayoutSet.getScript())) {
+            return java.util.Collections.emptyMap();
+        }
+        return ThaiGestureDecoder.layout(
+                mKeyboardLayoutSet.getKeyboard(KeyboardElement.ALPHABET),
+                mKeyboardLayoutSet.getKeyboard(KeyboardElement.ALPHABET_MANUAL_SHIFTED));
     }
 
     public void onHideWindow() {
