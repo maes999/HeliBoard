@@ -205,6 +205,32 @@ class InputLogicTest {
         assertEquals("", composingText)
     }
 
+    @Test fun thaiSpaceCommitsWordAndInsertsSpaceOnFirstPress() {
+        val thai = SubtypeSettings.getResourceSubtypesForLocale("th".constructLocale()).first()
+        latinIME.switchToSubtype(thai)
+        assertEquals(false, settingsValues.mAutoCorrectEnabled)
+        chainInput("กิน")
+        assertEquals("กิน", composingText)
+        input(' ')
+        assertEquals("กิน ", text)
+        assertEquals("", composingText)
+    }
+
+    @Test fun thaiAutocorrectionCanBeEnabledWithoutDisablingEnglishAutocorrection() {
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_AUTO_CORRECTION_THAI, true)
+            putBoolean(Settings.PREF_MORE_AUTO_CORRECTION, true)
+        }
+        latinIME.switchToSubtype(
+            SubtypeSettings.getResourceSubtypesForLocale("th".constructLocale()).first()
+        )
+        assertEquals(true, settingsValues.mAutoCorrectEnabled)
+        latinIME.switchToSubtype(
+            SubtypeSettings.getResourceSubtypesForLocale("en-US".constructLocale()).first()
+        )
+        assertEquals(true, settingsValues.mAutoCorrectEnabled)
+    }
+
     @Test fun autospace() {
         setText("hello")
         input('.')

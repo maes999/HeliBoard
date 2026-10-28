@@ -54,6 +54,9 @@ Does not use internet permission, and thus is 100% offline.
     priorities and exclusions apply without rebuilding them.
     Thai vowel and tone-mark keys can activate swipe recognition, using the same movement
     thresholds as letter keys.
+    Thai auto-correction is off by default to avoid correction underlines; it can be enabled
+    separately in Text correction settings. Pressing space after a composing Thai word commits it
+    and inserts a space on the first press.
     Under Settings → Dictionaries → Word priorities (also accessible from Glide typing),
     select a language, browse/search its dictionary before typing, and tap a word to edit its
     priority. The SQLite catalog is built on a worker thread from that installed main dictionary;

@@ -1153,6 +1153,7 @@ public final class InputLogic {
         // We avoid sending spaces in languages without spaces if we were composing.
         final boolean shouldAvoidSendingCode = Constants.CODE_SPACE == codePoint
                 && !settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces
+                && !"th".equals(settingsValues.mLocale.getLanguage())
                 && wasComposingWord;
 
         if (mWordComposer.isCursorFrontOrMiddleOfComposingWord()) {

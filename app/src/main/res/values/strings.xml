@@ -172,6 +172,8 @@
     <string name="autocorrect">Auto-correction</string>
     <!-- Description for auto correction -->
     <string name="auto_correction_summary">Spacebar and punctuation automatically correct mistyped words</string>
+    <string name="thai_auto_correction">Thai auto-correction</string>
+    <string name="thai_auto_correction_summary">Automatically correct Thai words when you press space or punctuation. Off by default.</string>
     <!-- Option to enable auto correction for many fields that do not request auto correction -->
     <string name="more_autocorrect">More auto-correction</string>
     <!-- Description for more_autocorrect -->

@@ -22,6 +22,8 @@
     <string name="use_contacts_dict_summary">"ใช้ชื่อจากรายชื่อติดต่อสำหรับคำแนะนำและการแก้ไข"</string>
     <string name="use_personalized_dicts">"คำแนะนำในแบบของคุณ"</string>
     <string name="use_double_space_period">"เคาะวรรคสองครั้งเพื่อพิมพ์จุด"</string>
+    <string name="thai_auto_correction">การแก้ไขคำภาษาไทยอัตโนมัติ</string>
+    <string name="thai_auto_correction_summary">แก้ไขคำภาษาไทยอัตโนมัติเมื่อกดเว้นวรรคหรือเครื่องหมายวรรคตอน ปิดไว้เป็นค่าเริ่มต้น</string>
     <string name="use_double_space_period_summary">"เคาะวรรคสองครั้งจะแทรกจุดตามด้วยช่องว่างหนึ่งช่อง"</string>
     <string name="auto_cap">"ปรับเป็นตัวพิมพ์ใหญ่อัตโนมัติ"</string>
     <string name="auto_cap_summary">"ทำให้คำแรกของทุกประโยคเป็นตัวพิมพ์ใหญ่"</string>
