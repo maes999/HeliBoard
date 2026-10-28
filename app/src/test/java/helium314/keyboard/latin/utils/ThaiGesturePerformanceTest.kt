@@ -6,6 +6,7 @@ import kotlin.math.hypot
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
+import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 class ThaiGesturePerformanceTest {
@@ -122,7 +123,7 @@ class ThaiGesturePerformanceTest {
         assertTrue((cached("customTemplates") as List<*>).isNotEmpty())
         val replacement = object : AbstractList<ThaiGestureDecoder.Word>() {
             private var checked = false
-            override val size = words.size
+            override val size = words.size + 1
             override fun get(index: Int): ThaiGestureDecoder.Word {
                 if (!checked) {
                     assertTrue((cached("templates") as List<*>).isEmpty())
@@ -131,11 +132,49 @@ class ThaiGesturePerformanceTest {
                     assertEquals(null, cached("cachedCustomWords"))
                     checked = true
                 }
-                return words[index]
+                return words[index % words.size]
             }
         }
-        val expected = Exhaustive(words, custom, layout).match(x, y)
+        val expected = Exhaustive(words + words.first(), custom, layout).match(x, y)
         assertEquals(expected, decoder.match(replacement, layout, x, y, 2, true, customWords = custom))
+    }
+
+    @Test fun reloadedEquivalentWordsReuseBothCachesAndChangedContentInvalidatesThem() {
+        val decoder = ThaiGestureDecoder()
+        val words = vocabulary(100)
+        val custom = vocabulary(10)
+        val x = intArrayOf(0, 100)
+        val y = IntArray(2)
+        fun cached(name: String) = ThaiGestureDecoder::class.java.getDeclaredField(name)
+            .apply { isAccessible = true }.get(decoder)
+        val expected = decoder.match(words, layout, x, y, 2, true, customWords = custom)
+        val mainTemplates = cached("templates")
+        val customTemplates = cached("customTemplates")
+        val reloaded = words.map { it.copy() }
+        val reloadedCustom = custom.map { it.copy() }
+        assertEquals(expected, decoder.match(reloaded, layout.toMap(), x, y, 2, true,
+            customWords = reloadedCustom))
+        assertSame(mainTemplates, cached("templates"))
+        assertSame(customTemplates, cached("customTemplates"))
+        assertSame(reloaded, cached("cachedWords"))
+        assertSame(reloadedCustom, cached("cachedCustomWords"))
+
+        val replacements = listOf(
+            reloaded.mapIndexed { index, word -> if (index == 0) word.copy(frequency = (word.frequency + 1) % 256) else word },
+            reloaded.mapIndexed { index, word -> if (index == 0) word.copy(offensive = !word.offensive) else word },
+            reloaded.drop(1),
+            reloaded.reversed()
+        )
+        for (replacement in replacements) {
+            val previous = cached("templates")
+            assertEquals(Exhaustive(replacement, custom, layout).match(x, y),
+                decoder.match(replacement, layout, x, y, 2, true, customWords = custom))
+            assertNotSame(previous, cached("templates"))
+        }
+        val previous = cached("templates")
+        val shiftedLayout = layout.mapValues { (_, key) -> key.copy(y = key.y + 75) }
+        decoder.match(reloaded, shiftedLayout, x, y, 2, true, customWords = custom)
+        assertNotSame(previous, cached("templates"))
     }
 
     @Test fun equivalentLayoutsAndPersonalEditsReuseMainTemplates() {

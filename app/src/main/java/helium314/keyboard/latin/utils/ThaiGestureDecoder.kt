@@ -71,9 +71,10 @@ class ThaiGestureDecoder {
     ): List<Match> {
         if (count < 2 || layout.isEmpty()) return emptyList()
         val layoutChanged = cachedLayout != layout
-        val wordsChanged = cachedWords !== words
+        // Reloading a language creates a new list even when the dictionary is unchanged.
+        val wordsChanged = cachedWords !== words && (cachedWords?.size != words.size || cachedWords != words)
         val rebuildMain = wordsChanged || layoutChanged
-        val rebuildCustom = cachedCustomWords !== customWords || rebuildMain
+        val rebuildCustom = (cachedCustomWords !== customWords && cachedCustomWords != customWords) || rebuildMain
         // Drop obsolete caches before allocating replacements, including the custom cache
         // when a main rebuild invalidates it.
         if (rebuildCustom) {
@@ -86,12 +87,12 @@ class ThaiGestureDecoder {
             if (wordsChanged) mainWordTexts = emptySet()
             templates = buildTemplates(words, layout)
             if (wordsChanged) mainWordTexts = words.mapTo(HashSet()) { it.text }
-            cachedWords = words
         }
         if (rebuildCustom) {
             customTemplates = buildTemplates(customWords.filterNot { it.text in mainWordTexts }, layout)
-            cachedCustomWords = customWords
         }
+        cachedWords = words
+        cachedCustomWords = customWords
         cachedLayout = layout
         val width = layout.values.map { it.width }.average().toFloat()
         val path = (0 until count).map { KeyPosition(x[it].toFloat(), y[it].toFloat(), width) }
@@ -132,6 +133,11 @@ class ThaiGestureDecoder {
 
     companion object {
         private const val SAMPLE_COUNT = 32
+
+        @JvmStatic
+        fun canStartGestureOn(code: Int, language: String): Boolean =
+            Character.isLetter(code) || (language == "th" && code in 0x0E01..0x0E4E
+                && Character.getType(code) == Character.NON_SPACING_MARK.toInt())
 
         @JvmStatic
         fun layout(base: Keyboard, shifted: Keyboard): Map<Int, KeyPosition> {

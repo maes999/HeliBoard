@@ -1102,7 +1102,7 @@
         android:imeSubtypeLocale="th"
         android:languageTag="th"
         android:imeSubtypeMode="keyboard"
-        android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:thai|FUNCTIONAL:functional_keys_voice,NoShiftProximityCorrection,EmojiCapable"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:thai|FUNCTIONAL:functional_keys_thai_voice,NoShiftProximityCorrection,EmojiCapable"
         android:isAsciiCapable="false"
     />
     <subtype android:icon="@drawable/ic_ime_switcher"

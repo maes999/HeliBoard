@@ -15,6 +15,32 @@ class ThaiGestureDecoderTest {
     private fun word(text: String, frequency: Int = 100, offensive: Boolean = false) =
         ThaiGestureDecoder.Word(text, frequency, offensive)
 
+    @Test fun thaiVowelsAndToneMarksCanStartGestureRecognition() {
+        for (code in listOf(0x0E31, 0x0E34, 0x0E35, 0x0E38, 0x0E48, 0x0E49, 0x0E4C)) {
+            assertTrue(!Character.isLetter(code))
+            assertTrue(ThaiGestureDecoder.canStartGestureOn(code, "th"))
+            assertTrue(!ThaiGestureDecoder.canStartGestureOn(code, "en"))
+        }
+        for (language in listOf("th", "en")) {
+            assertTrue(ThaiGestureDecoder.canStartGestureOn('a'.code, language))
+            assertTrue(ThaiGestureDecoder.canStartGestureOn(0x0E17, language))
+            for (code in listOf(' '.code, '\''.code, '1'.code, '.'.code, -1, 0x0301, 0x0E3F))
+                assertTrue(!ThaiGestureDecoder.canStartGestureOn(code, language))
+        }
+    }
+
+    @Test fun thiMatchesConsonantVowelToneMarkPath() {
+        val thi = "\u0E17\u0E35\u0E48"
+        val keys = mapOf(
+            0x0E17 to ThaiGestureDecoder.KeyPosition(100f, 300f, 100f),
+            0x0E35 to ThaiGestureDecoder.KeyPosition(100f, 100f, 100f),
+            0x0E48 to ThaiGestureDecoder.KeyPosition(100f, 200f, 100f)
+        )
+        val result = ThaiGestureDecoder().match(listOf(word(thi, 254)), keys,
+            intArrayOf(100, 100, 100), intArrayOf(300, 100, 200), 3, true)
+        assertEquals(thi, result.first().word.text)
+    }
+
     @Test fun excludedWordsAreFilteredBeforeResultLimitAndCanReturnWithoutCacheRebuild() {
         val decoder = ThaiGestureDecoder()
         val words = (1..10).map { word("\u0E14".repeat(it) + "\u0E22", 255 - it) }

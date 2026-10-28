@@ -518,7 +518,7 @@ f""", // no newline at the end
             attributes[1] to LayoutType.getLayoutMap(layoutSet)
         }
         assertEquals("functional_keys_voice", subtypeLayouts["en-US"]?.get(LayoutType.FUNCTIONAL))
-        assertEquals("functional_keys_voice", subtypeLayouts["th"]?.get(LayoutType.FUNCTIONAL))
+        assertEquals("functional_keys_thai_voice", subtypeLayouts["th"]?.get(LayoutType.FUNCTIONAL))
         assertEquals(null, subtypeLayouts["en-GB"]?.get(LayoutType.FUNCTIONAL))
 
         val content = File("src").resolve("main").resolve("assets").resolve("layouts")
@@ -534,6 +534,17 @@ f""", // no newline at the end
         val hiddenLanguageSwitchReplacement = languageKey.alphabet!!.compute(params)!!.toKeyParams(params)
         assertEquals(KeyCode.VOICE_INPUT, hiddenLanguageSwitchReplacement.mCode)
         assertEquals("voice", hiddenLanguageSwitchReplacement.mIconName)
+    }
+
+    @Test fun englishAndThaiFunctionalLayoutsOmitNumpadShortcut() {
+        val directory = File("src").resolve("main").resolve("assets").resolve("layouts").resolve("functional")
+        val english = directory.resolve("functional_keys_voice.json").readText()
+        val thai = directory.resolve("functional_keys_thai_voice.json").readText()
+        assertEquals(english, thai)
+        assertTrue(!english.contains("\"label\": \"numpad\""))
+        LayoutParser.parseJsonString(english)
+        LayoutParser.parseJsonString(thai)
+        assertTrue(latinIME.assets.list("layouts/functional")!!.contains("functional_keys_thai_voice.json"))
     }
 
     @Test fun simpleWithLabelPopupHasCode() {

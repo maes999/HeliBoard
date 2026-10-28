@@ -42,12 +42,18 @@ Does not use internet permission, and thus is 100% offline.
     <li>can be extracted from GApps packages ("<i>swypelibs</i>"), or downloaded <a href="https://github.com/erkserkserks/openboard/tree/46fdf2b550035ca69299ce312fa158e7ade36967/app/src/main/jniLibs">here</a> (click on the file and then "raw" or the tiny download button)</li>
   </ul>
   <li>English (US) and Thai layouts use the bottom-row language-switch key position for voice input; other language layouts keep their existing key.</li>
+  <li>English (US) and Thai symbols layouts omit the numpad shortcut next to the spacebar.</li>
   <li>Thai glide suggestions additionally match dictionary words against physical key positions,
     including shifted letters sharing a key (for example, โ and ด). Swipe directly through the
     shared key once; a circle is not required. This Thai-only supplement uses the installed main
     Thai dictionary and the selected layout's base and shifted key geometry, and runs for both
     live preview and final suggestions. Ambiguous shapes are ranked by path fit and dictionary
     frequency; vocabulary quality still depends on the installed dictionary.
+    Thai swipe templates are reused after switching languages when dictionary content and key
+    geometry are unchanged. Dictionary content or layout changes invalidate the templates;
+    priorities and exclusions apply without rebuilding them.
+    Thai vowel and tone-mark keys can activate swipe recognition, using the same movement
+    thresholds as letter keys.
     Under Settings → Dictionaries → Word priorities (also accessible from Glide typing),
     select a language, browse/search its dictionary before typing, and tap a word to edit its
     priority. The SQLite catalog is built on a worker thread from that installed main dictionary;

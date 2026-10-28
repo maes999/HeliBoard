@@ -38,6 +38,7 @@ import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.Log;
+import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -792,7 +793,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (isShowingPopupKeysPanel()) {
             return;
         }
-        if (!sInGesture && key != null && Character.isLetter(key.getCode())
+        if (!sInGesture && key != null && ThaiGestureDecoder.canStartGestureOn(
+                key.getCode(), mKeyboard.mId.getLocale().getLanguage())
                 && mBatchInputArbiter.mayStartBatchInput(this)) {
             sListener.resetMetaState(); // avoid metaState getting stuck, doesn't work with gesture typing anyway
             sInGesture = true;
