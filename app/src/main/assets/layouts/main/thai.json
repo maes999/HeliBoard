@@ -2,189 +2,189 @@
   [
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "+", "labelFlags": 48 },
-      "default": { "label": "ๅ" }
+      "default": { "label": "ๅ", "labelFlags": 1072, "popup": { "relevant": [ { "label": "+" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๑" },
-      "default": { "label": "/", "labelFlags": 48, "popup": { "relevant": [ { "label": "1" }, { "label": "๑" } ] } }
+      "default": { "label": "/", "labelFlags": 1072, "popup": { "relevant": [ { "label": "๑" }, { "label": "1" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๒" },
-      "default": { "label": "_", "labelFlags": 48, "popup": { "relevant": [ { "label": "2" }, {"label": "๒" } ] } }
+      "default": { "label": "_", "labelFlags": 1072, "popup": { "relevant": [ { "label": "๒" }, { "label": "2" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๓" },
-      "default": { "label": "ภ", "popup": { "relevant": [ { "label": "3" }, { "label": "๓" } ] } }
+      "default": { "label": "ภ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๓" }, { "label": "3" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๔" },
-      "default": { "label": "ถ", "popup": { "relevant": [ { "label": "4" }, { "label": "๔" } ] } }
+      "default": { "label": "ถ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๔" }, { "label": "4" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ู|ู", "labelFlags": 128 },
-      "default": { "label": " ุ|ุ", "labelFlags": 128 }
+      "default": { "label": " ุ|ุ", "labelFlags": 1152, "popup": { "relevant": [ { "label": "ู" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "฿" },
-      "default": { "label": " ึ|ึ", "labelFlags": 128 }
+      "default": { "label": " ึ|ึ", "labelFlags": 1152, "popup": { "relevant": [ { "label": "฿" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๕" },
-      "default": { "label": "ค", "popup": { "relevant": [ { "label": "5" }, { "label": "๕" } ] } }
+      "default": { "label": "ค", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๕" }, { "label": "5" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๖" },
-      "default": { "label": "ต", "popup": { "relevant": [ { "label": "6" }, { "label": "๖" } ] } }
+      "default": { "label": "ต", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๖" }, { "label": "6" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๗" },
-      "default": { "label": "จ", "popup": { "relevant": [ { "label": "7" }, { "label": "๗" } ] } }
+      "default": { "label": "จ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๗" }, { "label": "7" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๘" },
-      "default": { "label": "ข", "popup": { "relevant": [ { "label": "8" }, { "label": "๘" } ] } }
+      "default": { "label": "ข", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๘" }, { "label": "8" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๙" },
-      "default": { "label": "ช", "popup": { "relevant": [ { "label": "9" }, { "label": "๙" } ] } }
+      "default": { "label": "ช", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๙" }, { "label": "9" } ] } }
     }
   ],
   [
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "๐" },
-      "default": { "label": "ๆ", "popup": { "relevant": [ { "label": "0" }, { "label": "๐" } ] } }
+      "default": { "label": "ๆ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "๐" }, { "label": "0" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "\"", "labelFlags": 48 },
-      "default": { "label": "ไ" }
+      "default": { "label": "ไ", "labelFlags": 1072, "popup": { "relevant": [ { "label": "\"" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฎ" },
-      "default": { "label": "ำ" }
+      "default": { "label": "ำ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฎ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฑ" },
-      "default": { "label": "พ" }
+      "default": { "label": "พ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฑ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ธ" },
-      "default": { "label": "ะ" }
+      "default": { "label": "ะ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ธ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ํ|ํ", "labelFlags": 128 },
-      "default": { "label": " ั|ั", "labelFlags": 128 }
+      "default": { "label": " ั|ั", "labelFlags": 1152, "popup": { "relevant": [ { "label": "ํ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ๊|๊", "labelFlags": 128 },
-      "default": { "label": " ี|ี", "labelFlags": 128 }
+      "default": { "label": " ี|ี", "labelFlags": 1152, "popup": { "relevant": [ { "label": "๊" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ณ" },
-      "default": { "label": "ร" }
+      "default": { "label": "ร", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ณ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฯ" },
-      "default": { "label": "น" }
+      "default": { "label": "น", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฯ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ญ" },
-      "default": { "label": "ย" }
+      "default": { "label": "ย", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ญ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฐ" },
-      "default": { "label": "บ" }
+      "default": { "label": "บ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฐ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": ",", "labelFlags": 48 },
-      "default": { "label": "ล" }
+      "default": { "label": "ล", "labelFlags": 1072, "popup": { "relevant": [ { "label": "," } ] } }
     }
   ],
   [
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฤ" },
-      "default": { "label": "ฟ" }
+      "default": { "label": "ฟ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฤ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฆ" },
-      "default": { "label": "ห" }
+      "default": { "label": "ห", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฆ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฏ" },
-      "default": { "label": "ก" }
+      "default": { "label": "ก", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฏ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "โ" },
-      "default": { "label": "ด" }
+      "default": { "label": "ด", "labelFlags": 1024, "popup": { "relevant": [ { "label": "โ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฌ" },
-      "default": { "label": "เ" }
+      "default": { "label": "เ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฌ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ็|็", "labelFlags": 128 },
-      "default": { "label": " ้|้", "labelFlags": 128 }
+      "default": { "label": " ้|้", "labelFlags": 1152, "popup": { "relevant": [ { "label": "็" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ๋|๋", "labelFlags": 128 },
-      "default": { "label": " ่|่", "labelFlags": 128 }
+      "default": { "label": " ่|่", "labelFlags": 1152, "popup": { "relevant": [ { "label": "๋" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ษ" },
-      "default": { "label": "า" }
+      "default": { "label": "า", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ษ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ศ" },
-      "default": { "label": "ส" }
+      "default": { "label": "ส", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ศ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ซ" },
-      "default": { "label": "ว" }
+      "default": { "label": "ว", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ซ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": ".", "labelFlags": 48 },
-      "default": { "label": "ง" }
+      "default": { "label": "ง", "labelFlags": 1072, "popup": { "relevant": [ { "label": "." } ] } }
     }
   ],
   [
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "(", "labelFlags": 48 },
-      "default": { "label": "ผ" }
+      "default": { "label": "ผ", "labelFlags": 1072, "popup": { "relevant": [ { "label": "(" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": ")", "labelFlags": 48 },
-      "default": { "label": "ป" }
+      "default": { "label": "ป", "labelFlags": 1072, "popup": { "relevant": [ { "label": ")" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฉ" },
-      "default": { "label": "แ" }
+      "default": { "label": "แ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฉ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฮ" },
-      "default": { "label": "อ" }
+      "default": { "label": "อ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฮ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ฺ|ฺ", "labelFlags": 128 },
-      "default": { "label": " ิ|ิ", "labelFlags": 128 }
+      "default": { "label": " ิ|ิ", "labelFlags": 1152, "popup": { "relevant": [ { "label": "ฺ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": " ์|์", "labelFlags": 128 },
-      "default": { "label": " ื|ื", "labelFlags": 128 }
+      "default": { "label": " ื|ื", "labelFlags": 1152, "popup": { "relevant": [ { "label": "์" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "\\?", "labelFlags": 48 },
-      "default": { "label": "ท" }
+      "default": { "label": "ท", "labelFlags": 1072, "popup": { "relevant": [ { "label": "?" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฒ" },
-      "default": { "label": "ม" }
+      "default": { "label": "ม", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฒ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฬ" },
-      "default": { "label": "ใ" }
+      "default": { "label": "ใ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฬ" } ] } }
     },
     { "$": "shift_state_selector",
       "manualOrLocked": { "label": "ฦ" },
-      "default": { "label": "ฝ" }
+      "default": { "label": "ฝ", "labelFlags": 1024, "popup": { "relevant": [ { "label": "ฦ" } ] } }
     }
   ]
 ]
