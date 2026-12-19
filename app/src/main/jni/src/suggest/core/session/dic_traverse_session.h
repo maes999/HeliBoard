@@ -46,8 +46,12 @@ class DicTraverseSession {
                 dictSize >= DICTIONARY_SIZE_THRESHOLD_TO_USE_LARGE_CACHE_FOR_SUGGESTION);
     }
 
+    // STOPGAP (leak): deleting a session runs ~ProximityInfoState, which crashes (SIGSEGV/SIGABRT)
+    // when a ProximityInfoState's heap data has been corrupted by an earlier out-of-bounds write.
+    // Not freeing the session avoids that crash at the cost of a small leak per released session.
+    // The root cause (the out-of-bounds write) is still open; remove this once it is fixed.
     static AK_FORCE_INLINE void releaseSessionInstance(DicTraverseSession *traverseSession) {
-        delete traverseSession;
+        (void)traverseSession; // intentionally not deleted, see above
     }
 
     AK_FORCE_INLINE DicTraverseSession(JNIEnv *env, jstring localeStr, bool usesLargeCache)
