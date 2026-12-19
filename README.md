@@ -43,7 +43,6 @@ Does not use internet permission, and thus is 100% offline.
   </ul>
   <li>English (US) and Thai layouts use the bottom-row language-switch key position for voice input; other language layouts keep their existing key.</li>
   <li>English (US) and Thai symbols layouts omit the numpad shortcut next to the spacebar.</li>
-  <li>Thai keys with a distinct shifted character show it as a corner hint and offer it on long-press. For example, slash hints ๑ and ด hints โ.</li>
   <li>Thai glide suggestions additionally match dictionary words against physical key positions,
     including shifted letters sharing a key (for example, โ and ด). Swipe directly through the
     shared key once; a circle is not required. This Thai-only supplement uses the installed main

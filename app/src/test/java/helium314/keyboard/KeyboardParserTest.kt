@@ -667,39 +667,6 @@ f""", // no newline at the end
         }
     }
 
-    @Test fun thaiShiftedCharactersHaveVisibleHintsAndLongPressPopups() {
-        val content = File("src").resolve("main").resolve("assets").resolve("layouts")
-            .resolve("main").resolve("thai.json").readText()
-
-        fun keyParamsRows(element: KeyboardElement): List<List<Key.KeyParams>> {
-            params.mId = KeyboardLayoutSet.getFakeKeyboardId(element)
-            return LayoutParser.parseJsonString(content).map { row ->
-                row.mapNotNull { it.compute(params)?.toKeyParams(params) }
-            }
-        }
-
-        val baseRows = keyParamsRows(KeyboardElement.ALPHABET)
-        val shiftedRows = keyParamsRows(KeyboardElement.ALPHABET_MANUAL_SHIFTED)
-        assertEquals(baseRows.map { it.size }, shiftedRows.map { it.size })
-        baseRows.zip(shiftedRows).forEachIndexed { rowIndex, (baseRow, shiftedRow) ->
-            baseRow.zip(shiftedRow).forEachIndexed { keyIndex, (baseKey, shiftedKey) ->
-                if (baseKey.mCode == shiftedKey.mCode)
-                    return@forEachIndexed
-
-                val location = "row $rowIndex key $keyIndex (${baseKey.mLabel} -> ${shiftedKey.mLabel})"
-                assertTrue(
-                    baseKey.mLabelFlags and Key.LABEL_FLAGS_HAS_SHIFTED_LETTER_HINT != 0,
-                    "$location should display a shifted-character hint"
-                )
-                assertEquals(shiftedKey.outputText?.trim() ?: shiftedKey.mLabel?.trim(), baseKey.mHintLabel, location)
-                assertTrue(
-                    baseKey.mPopupKeys.orEmpty().any { it.mCode == shiftedKey.mCode },
-                    "$location should offer the shifted character on long-press"
-                )
-            }
-        }
-    }
-
     private data class Expected(
         val code: Int,
         val label: String? = null,
