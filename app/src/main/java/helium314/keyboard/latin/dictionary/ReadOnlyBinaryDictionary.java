@@ -41,7 +41,10 @@ public final class ReadOnlyBinaryDictionary extends Dictionary {
         super(dictType, locale);
         mBinaryDictionary = new BinaryDictionary(filename, offset, length, useFullEditDistance,
                 locale, dictType, false /* isUpdatable */);
-        mThaiGestureWords = "th".equals(locale.getLanguage()) ? readWordCatalog() : Collections.emptyList();
+        // word catalog for the gesture matchers (Thai and English, see DictionaryFacilitatorImpl)
+        final String language = locale.getLanguage();
+        mThaiGestureWords = ("th".equals(language) || "en".equals(language))
+                ? readWordCatalog() : Collections.emptyList();
     }
 
     private List<ThaiGestureDecoder.Word> readWordCatalog() {

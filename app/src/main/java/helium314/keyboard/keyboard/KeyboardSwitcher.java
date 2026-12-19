@@ -186,13 +186,17 @@ public final class KeyboardSwitcher {
 
     public java.util.Map<Integer, ThaiGestureDecoder.KeyPosition>
             getThaiGestureLayout() {
-        if (mKeyboardLayoutSet == null
-                || !ScriptUtils.SCRIPT_THAI.equals(mKeyboardLayoutSet.getScript())) {
+        if (mKeyboardLayoutSet == null) {
+            return java.util.Collections.emptyMap();
+        }
+        final String script = mKeyboardLayoutSet.getScript();
+        final boolean latin = ScriptUtils.SCRIPT_LATIN.equals(script);
+        if (!latin && !ScriptUtils.SCRIPT_THAI.equals(script)) {
             return java.util.Collections.emptyMap();
         }
         return ThaiGestureDecoder.layout(
                 mKeyboardLayoutSet.getKeyboard(KeyboardElement.ALPHABET),
-                mKeyboardLayoutSet.getKeyboard(KeyboardElement.ALPHABET_MANUAL_SHIFTED));
+                mKeyboardLayoutSet.getKeyboard(KeyboardElement.ALPHABET_MANUAL_SHIFTED), latin);
     }
 
     public void onHideWindow() {

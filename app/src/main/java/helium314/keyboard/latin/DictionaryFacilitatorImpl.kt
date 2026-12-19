@@ -545,7 +545,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         includeAtLeastTwoWordSuggestions(suggestionResults, suggestionsArray, composedData.mTypedWord)
 
-        if (composedData.mIsBatchMode && dictionaryGroups[0].locale.language == "th") {
+        // Swipes in Thai and English use the Kotlin template matcher (ThaiGestureDecoder) on top
+        // of the normal results. English swipes skip the native gesture search (see getSuggestions).
+        val gestureLanguage = dictionaryGroups[0].locale.language
+        if (composedData.mIsBatchMode && (gestureLanguage == "th" || gestureLanguage == "en")) {
             val matchStart = android.os.SystemClock.elapsedRealtime()
             val dictionary = dictionaryGroups[0].getDict(Dictionary.TYPE_MAIN)
             val pointers = composedData.mInputPointers
@@ -585,6 +588,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int,
         proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
+        // English swipes use only the Kotlin template matcher, so the native gesture search is skipped
+        // here. The native search crashed in ProximityInfoState during English swipes.
+        if (composedData.mIsBatchMode && dictGroup.locale.language == "en") return emptyList()
         val suggestions = ArrayList<SuggestedWordInfo>()
         val excludedWords = if (composedData.mIsBatchMode)
             thaiWordDatabase?.getExcludedWords(dictGroup.locale.toLanguageTag()).orEmpty()

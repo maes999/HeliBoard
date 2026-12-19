@@ -139,12 +139,16 @@ class ThaiGestureDecoder {
             Character.isLetter(code) || (language == "th" && code in 0x0E01..0x0E4E
                 && Character.getType(code) == Character.NON_SPACING_MARK.toInt())
 
+        // latin = true keeps Latin letters instead of Thai characters (used for English gestures).
         @JvmStatic
-        fun layout(base: Keyboard, shifted: Keyboard): Map<Int, KeyPosition> {
+        @JvmOverloads
+        fun layout(base: Keyboard, shifted: Keyboard, latin: Boolean = false): Map<Int, KeyPosition> {
             val result = HashMap<Int, KeyPosition>()
             for (keyboard in listOf(base, shifted)) {
                 for (key in keyboard.sortedKeys) {
-                    if (key.code !in 0x0E01..0x0E4E) continue
+                    val isWanted = if (latin) key.code in 'a'.code..'z'.code || key.code in 'A'.code..'Z'.code
+                        else key.code in 0x0E01..0x0E4E
+                    if (!isWanted) continue
                     result[key.code] = KeyPosition(
                         key.x + key.width / 2f, key.y + key.height / 2f,
                         max(1, key.width).toFloat()

@@ -2330,7 +2330,9 @@ public final class InputLogic {
      */
     public void onUpdateTailBatchInputCompleted(final SettingsValues settingsValues,
             final SuggestedWords suggestedWords, final KeyboardSwitcher keyboardSwitcher) {
-        if (ScriptUtils.SCRIPT_THAI.equals(keyboardSwitcher.getCurrentKeyboardScript())) {
+        // Thai and English (Latin) swipes show the matcher's full candidate list in the strip.
+        final String script = keyboardSwitcher.getCurrentKeyboardScript();
+        if (ScriptUtils.SCRIPT_THAI.equals(script) || ScriptUtils.SCRIPT_LATIN.equals(script)) {
             mSuggestedWords = suggestedWords;
             mLatinIME.setSuggestions(suggestedWords);
         }

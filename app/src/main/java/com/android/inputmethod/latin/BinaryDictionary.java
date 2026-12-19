@@ -248,8 +248,22 @@ public final class BinaryDictionary extends Dictionary {
         return new DictionaryHeader(new DictionaryOptions(attributes));
     }
 
+    // Holds the session lock for the whole lookup, so close() (which releases the native sessions
+    // and the dictionary under the same lock) cannot free them while a suggestion is using them.
     @Override
     public ArrayList<SuggestedWordInfo> getSuggestions(final ComposedData composedData,
+            final NgramContext ngramContext, final long proximityInfoHandle,
+            final SettingsValuesForSuggestion settingsValuesForSuggestion,
+            final int sessionId, final float weightForLocale,
+            final float[] inOutWeightOfLangModelVsSpatialModel) {
+        synchronized (mDicTraverseSessions) {
+            return getSuggestionsLocked(composedData, ngramContext, proximityInfoHandle,
+                    settingsValuesForSuggestion, sessionId, weightForLocale,
+                    inOutWeightOfLangModelVsSpatialModel);
+        }
+    }
+
+    private ArrayList<SuggestedWordInfo> getSuggestionsLocked(final ComposedData composedData,
             final NgramContext ngramContext, final long proximityInfoHandle,
             final SettingsValuesForSuggestion settingsValuesForSuggestion,
             final int sessionId, final float weightForLocale,
@@ -289,7 +303,7 @@ public final class BinaryDictionary extends Dictionary {
         }
         // TOOD: Pass multiple previous words information for n-gram.
         getSuggestionsNative(mNativeDict, proximityInfoHandle,
-                getTraverseSession(sessionId).getSession(), inputPointers.getXCoordinates(),
+                session.getSession(), inputPointers.getXCoordinates(),
                 inputPointers.getYCoordinates(), inputPointers.getTimes(),
                 inputPointers.getPointerIds(), session.mInputCodePoints, inputSize,
                 session.mNativeSuggestOptions.getOptions(), session.mPrevWordCodePointArrays,
@@ -635,8 +649,9 @@ public final class BinaryDictionary extends Dictionary {
                 }
             }
             mDicTraverseSessions.clear();
+            // Close the dictionary under the same lock, so no lookup can start on a closed dictionary.
+            closeInternalLocked();
         }
-        closeInternalLocked();
     }
 
     private synchronized void closeInternalLocked() {
