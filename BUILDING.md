@@ -51,11 +51,11 @@ unzip -l app/build/outputs/apk/debug/HeliBoard_<version>-debug.apk | grep main_t
 
 ## Rebuild the Thai dictionary
 
-The dictionary is built from the wordlist in `app/src/main/dict-sources/` with the AOSP dicttool, which lives in the assets folder. The output goes to `app/src/main/assets/dicts/main_th.dict`, the only Thai file that should be in assets:
+The dictionary is built from the wordlist with the AOSP dicttool, which lives in the assets folder:
 
 ```bash
-cd app/src/main/dict-sources
-java -jar ../assets/dicts/dicttool_aosp.jar makedict -s main_th.combined -d ../assets/dicts/main_th.dict
+cd app/src/main/assets/dicts
+java -jar dicttool_aosp.jar makedict -s main_th.combined -d main_th.dict
 ```
 
 Use the same `java` as above (the system JDK 26 is fine for `dicttool`; the JBR is only needed for Gradle).
@@ -67,4 +67,4 @@ After rebuilding:
 
 ## Clean up
 
-Keep the Thai wordlists and backups (`main_th.combined*`, `words_th.txt`, `main_th.dict.original`, `.bak`, `.prev`) in `app/src/main/dict-sources/`, not in `app/src/main/assets/dicts/`. The app picks the first asset whose name starts with `main_<locale>`, so any extra Thai file in assets can replace `main_th.dict`, and the Thai dictionary then fails to load.
+`.bak`, `.original`, and `.prev` files in `app/src/main/assets/dicts/` are local backups. Do not commit them unless intended.
