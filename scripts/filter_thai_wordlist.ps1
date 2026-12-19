@@ -1,6 +1,6 @@
 param(
-    [string] $FileA = (Join-Path $PSScriptRoot "..\app\src\main\assets\dicts\main_th.combined"),
-    [string] $FileB = (Join-Path $PSScriptRoot "..\app\src\main\assets\dicts\words_th.txt"),
+    [string] $FileA = (Join-Path $PSScriptRoot "..\app\src\main\dict-sources\main_th.combined"),
+    [string] $FileB = (Join-Path $PSScriptRoot "..\app\src\main\dict-sources\words_th.txt"),
     [string] $OutputPath,
     [switch] $InPlace,
     [switch] $Force
