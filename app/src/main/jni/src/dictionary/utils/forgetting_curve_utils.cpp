@@ -27,7 +27,7 @@
 namespace latinime {
 
 const int ForgettingCurveUtils::MULTIPLIER_TWO_IN_PROBABILITY_SCALE = 8;
-const int ForgettingCurveUtils::DECAY_INTERVAL_SECONDS = 2 * 60 * 60;
+const int ForgettingCurveUtils::DECAY_INTERVAL_SECONDS = 24 * 60 * 60;
 
 const int ForgettingCurveUtils::MAX_LEVEL = 15;
 const int ForgettingCurveUtils::MIN_VISIBLE_LEVEL = 2;

@@ -2478,7 +2478,9 @@ public final class InputLogic {
         // When we are composing word, get n-gram context from the 2nd previous word because the
         // 1st previous word is the word to be committed. Otherwise get n-gram context from the 1st
         // previous word.
-        final NgramContext ngramContext = mConnection.getNgramContextFromNthPreviousWord(
+        // For languages without spaces (Thai), the text before the cursor can't be split into words,
+        // so the last committed word is used instead.
+        final NgramContext ngramContext = getNgramContextFromNthPreviousWordForSuggestion(
                 settingsValues.mSpacingAndPunctuations, mWordComposer.isComposingWord() ? 2 : 1);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
@@ -2496,6 +2498,8 @@ public final class InputLogic {
         }
         // Add the word to the user history dictionary
         performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
+        // Newly learned word pairs must show up in the next-word suggestions, so drop cached results
+        mSuggest.clearNextWordSuggestionsCache();
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "

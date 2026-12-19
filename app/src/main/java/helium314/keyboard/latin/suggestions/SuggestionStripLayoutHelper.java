@@ -37,6 +37,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
+import helium314.keyboard.keyboard.KeyboardSwitcher;
 import helium314.keyboard.keyboard.KeyboardTypeface;
 import helium314.keyboard.latin.PunctuationSuggestions;
 import helium314.keyboard.latin.R;
@@ -47,12 +48,15 @@ import helium314.keyboard.latin.common.Colors;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.utils.ResourceUtils;
+import helium314.keyboard.latin.utils.ScriptUtils;
 import helium314.keyboard.latin.utils.ViewLayoutUtils;
 
 import java.util.ArrayList;
 
 final class SuggestionStripLayoutHelper {
     private static final int DEFAULT_SUGGESTIONS_COUNT_IN_STRIP = 3;
+    // Thai shows one more slot so the swiped word can be confirmed and other candidates still fit
+    private static final int THAI_SUGGESTIONS_COUNT_IN_STRIP = 4;
     private static final float DEFAULT_CENTER_SUGGESTION_PERCENTILE = 0.40f;
     private static final int DEFAULT_MAX_MORE_SUGGESTIONS_ROW = 2;
     private static final int PUNCTUATIONS_IN_STRIP = 5;
@@ -61,7 +65,8 @@ final class SuggestionStripLayoutHelper {
     public final int mPadding;
     public final int mDividerWidth;
     public final int mSuggestionsStripHeight;
-    private final int mSuggestionsCountInStrip;
+    private final int mDefaultSuggestionsCountInStrip;
+    private int mSuggestionsCountInStrip;
     public final int mMoreSuggestionsRowHeight;
     private int mMaxMoreSuggestionsRow;
     public final float mMinMoreSuggestionsWidth;
@@ -81,8 +86,8 @@ final class SuggestionStripLayoutHelper {
     private final int mColorSuggested;
     private final float mAlphaObsoleted;
     private final float mCenterSuggestionWeight;
-    private final int mCenterPositionInStrip;
-    private final int mTypedWordPositionWhenAutocorrect;
+    private int mCenterPositionInStrip;
+    private int mTypedWordPositionWhenAutocorrect;
     private final Drawable mMoreSuggestionsHint;
     private static final String MORE_SUGGESTIONS_HINT = "…";
 
@@ -125,9 +130,10 @@ final class SuggestionStripLayoutHelper {
         mColorSuggested = colors.get(ColorType.SUGGESTED_WORD);
         final int colorMoreSuggestionsHint = colors.get(ColorType.MORE_SUGGESTIONS_HINT);
 
-        mSuggestionsCountInStrip = a.getInt(
+        mDefaultSuggestionsCountInStrip = a.getInt(
                 R.styleable.SuggestionStripView_suggestionsCountInStrip,
                 DEFAULT_SUGGESTIONS_COUNT_IN_STRIP);
+        mSuggestionsCountInStrip = mDefaultSuggestionsCountInStrip;
         mCenterSuggestionWeight = ResourceUtils.getFraction(a,
                 R.styleable.SuggestionStripView_centerSuggestionPercentile,
                 DEFAULT_CENTER_SUGGESTION_PERCENTILE);
@@ -224,10 +230,36 @@ final class SuggestionStripLayoutHelper {
     private int getPositionInSuggestionStrip(final int indexInSuggestedWords,
             final SuggestedWords suggestedWords) {
         final SettingsValues settingsValues = Settings.getValues();
+        // Thai swipes keep the swiped word in the strip so the user can tap it to commit
+        final boolean isThaiSwipe = suggestedWords.mInputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH
+                && isThaiKeyboard();
+        if (isThaiSwipe) {
+            // Leftmost first: candidate 0 (the swiped word) goes to slot 0, the rest follow
+            return indexInSuggestedWords < mSuggestionsCountInStrip ? indexInSuggestedWords : -1;
+        }
         final boolean shouldOmitTypedWord = shouldOmitTypedWord(suggestedWords.mInputStyle,
                 settingsValues.mGestureFloatingPreviewTextEnabled, true);
         return getPositionInSuggestionStrip(indexInSuggestedWords, suggestedWords.mWillAutoCorrect,
                 shouldOmitTypedWord, mCenterPositionInStrip, mTypedWordPositionWhenAutocorrect);
+    }
+
+    /** Sets the slot count and centre for the current script: 4 slots for Thai, default otherwise. */
+    private void updateSlotsForCurrentScript() {
+        mSuggestionsCountInStrip = isThaiKeyboard()
+                ? THAI_SUGGESTIONS_COUNT_IN_STRIP : mDefaultSuggestionsCountInStrip;
+        if (isThaiKeyboard()) {
+            // Thai: the most important candidate is the leftmost slot and gets the larger weight
+            mCenterPositionInStrip = 0;
+            mTypedWordPositionWhenAutocorrect = 1;
+        } else {
+            mCenterPositionInStrip = mSuggestionsCountInStrip / 2;
+            mTypedWordPositionWhenAutocorrect = mCenterPositionInStrip - 1;
+        }
+    }
+
+    private static boolean isThaiKeyboard() {
+        final KeyboardSwitcher switcher = KeyboardSwitcher.getInstance();
+        return switcher != null && ScriptUtils.SCRIPT_THAI.equals(switcher.getCurrentKeyboardScript());
     }
 
     static boolean shouldOmitTypedWord(final int inputStyle,
@@ -328,6 +360,7 @@ final class SuggestionStripLayoutHelper {
             final SuggestedWords suggestedWords,
             final ViewGroup stripView,
             final ViewGroup placerView) {
+        updateSlotsForCurrentScript();
         if (suggestedWords.isPunctuationSuggestions()) {
             return layoutPunctuationsAndReturnStartIndexOfMoreSuggestions(
                     (PunctuationSuggestions)suggestedWords, stripView);
