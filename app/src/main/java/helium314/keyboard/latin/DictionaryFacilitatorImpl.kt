@@ -562,7 +562,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 thaiWordDatabase?.getExcludedWords(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
             ).filterNot { isBlacklisted(it.word.text) }.distinctBy { it.word.text }
             if (matches.isNotEmpty()) {
-                val highestScore = suggestionResults.firstOrNull()?.mScore ?: 1_000_000
+                // Native placeholder scores (Int.MIN_VALUE range) must not be used as the base,
+                // otherwise the matches fall under the suppress threshold and get dropped
+                val highestScore = suggestionResults.maxOfOrNull { it.mScore }?.takeIf { it > 0 } ?: 1_000_000
                 matches.forEachIndexed { index, match ->
                     suggestionResults.removeAll { it.word == match.word.text }
                     suggestionResults.add(SuggestedWordInfo(
