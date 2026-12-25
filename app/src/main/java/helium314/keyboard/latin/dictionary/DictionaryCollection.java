@@ -7,9 +7,10 @@
 package helium314.keyboard.latin.dictionary;
 
 import helium314.keyboard.latin.NgramContext;
-import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 import helium314.keyboard.latin.common.ComposedData;
+import helium314.keyboard.latin.makedict.WordProperty;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo;
 import helium314.keyboard.latin.utils.Log;
 import helium314.keyboard.latin.utils.ThaiGestureDecoder;
 
@@ -105,6 +106,15 @@ public final class DictionaryCollection extends Dictionary {
             maxFreq = Math.max(tempFreq, maxFreq);
         }
         return maxFreq;
+    }
+
+    @Override
+    public WordProperty getWordProperty(String word, boolean isBeginningOfSentence) {
+        for (Dictionary dictionary : mDictionaries) {
+            WordProperty property = dictionary.getWordProperty(word, isBeginningOfSentence);
+            if (property != null) return property;
+        }
+        return null;
     }
 
     @Override

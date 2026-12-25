@@ -39,7 +39,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.WordPriorityDatabase
-import helium314.keyboard.latin.utils.getDictionaryLocales
+import helium314.keyboard.latin.dictionary.getDictionaryLocales
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.locale
