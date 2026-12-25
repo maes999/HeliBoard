@@ -571,12 +571,17 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             thaiPrioritiesLoaded.await()
             val priorities = thaiWordDatabase?.getPriorities(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
             val customWords = thaiWordDatabase?.getCustomWords(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
-            val matches = thaiGestureDecoder.match(
-                dictionary?.thaiGestureWords.orEmpty(), thaiGestureLayout,
+            val excluded = thaiWordDatabase?.getExcludedWords(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
+            val words = dictionary?.thaiGestureWords.orEmpty()
+            fun runMatch(maxCost: Float, maxEndpoint: Float) = thaiGestureDecoder.match(
+                words, thaiGestureLayout,
                 pointers.xCoordinates, pointers.yCoordinates, pointers.pointerSize,
                 settingsValuesForSuggestion.mBlockPotentiallyOffensive, priorities, customWords,
-                thaiWordDatabase?.getExcludedWords(dictionaryGroups[0].locale.toLanguageTag()).orEmpty()
+                excluded, maxCost, maxEndpoint
             ).filterNot { isBlacklisted(it.word.text) }.distinctBy { it.word.text }
+            var matches = runMatch(0.8f, 0.9f)
+            // Thai fallback: when no word fits the cost limit, show the closest words instead of an empty strip
+            if (matches.isEmpty() && gestureLanguage == "th") matches = runMatch(Float.MAX_VALUE, Float.MAX_VALUE)
             if (matches.isNotEmpty()) {
                 // Native placeholder scores (Int.MIN_VALUE range) must not be used as the base,
                 // otherwise the matches fall under the suppress threshold and get dropped
@@ -608,9 +613,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int,
         proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
     ): List<SuggestedWordInfo> {
-        // English swipes use only the Kotlin template matcher, so the native gesture search is skipped
-        // here. The native search crashed in ProximityInfoState during English swipes.
-        if (composedData.mIsBatchMode && dictGroup.locale.language == "en") return emptyList()
+        // English and Thai swipes use only the Kotlin template matcher, so the native gesture search is
+        // skipped here (the native search crashed during swipes in both languages).
+        if (composedData.mIsBatchMode && (dictGroup.locale.language == "en" || dictGroup.locale.language == "th")) return emptyList()
         val suggestions = ArrayList<SuggestedWordInfo>()
         val excludedWords = if (composedData.mIsBatchMode)
             thaiWordDatabase?.getExcludedWords(dictGroup.locale.toLanguageTag()).orEmpty()

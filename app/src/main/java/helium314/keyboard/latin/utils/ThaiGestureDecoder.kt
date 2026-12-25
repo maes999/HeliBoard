@@ -67,7 +67,9 @@ class ThaiGestureDecoder {
         x: IntArray, y: IntArray, count: Int, blockOffensive: Boolean,
         priorities: Map<String, ThaiGestureWordPriorities.Priority> = emptyMap(),
         customWords: List<Word> = emptyList(),
-        excludedWords: Set<String> = emptySet()
+        excludedWords: Set<String> = emptySet(),
+        maxCost: Float = 0.8f,
+        maxEndpointDistance: Float = 0.9f
     ): List<Match> {
         if (count < 2 || layout.isEmpty()) return emptyList()
         val layoutChanged = cachedLayout != layout
@@ -102,7 +104,7 @@ class ThaiGestureDecoder {
             for (bucket in buckets) {
                 val startDistance = distance(path.first(), bucket.endpoints.start) / width
                 val endDistance = distance(path.last(), bucket.endpoints.end) / width
-                if (startDistance > 0.9f || endDistance > 0.9f) continue
+                if (startDistance > maxEndpointDistance || endDistance > maxEndpointDistance) continue
                 for (shape in bucket.shapes) {
                     var cost = 0f
                     for (i in 0 until SAMPLE_COUNT) {
@@ -112,7 +114,7 @@ class ThaiGestureDecoder {
                     }
                     cost = cost / SAMPLE_COUNT + (startDistance * startDistance + endDistance * endDistance) / 2
                     // Poor fits must not displace the existing decoder.
-                    if (cost <= 0.8f) {
+                    if (cost <= maxCost) {
                         for (variant in shape.variants) {
                             if (variant.word.text in excludedWords) continue
                             if (blockOffensive && variant.word.offensive) continue
