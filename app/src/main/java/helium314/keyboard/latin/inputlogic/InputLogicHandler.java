@@ -46,8 +46,12 @@ class InputLogicHandler implements Handler.Callback {
     // Called on the Non-UI handler thread by the Handler code.
     @Override
     public boolean handleMessage(final Message msg) {
-        if (msg.what == MSG_GET_SUGGESTED_WORDS)
+        if (msg.what == MSG_GET_SUGGESTED_WORDS) {
+            final long startMs = android.os.SystemClock.elapsedRealtime();
+            android.util.Log.d("TEMPQ", "task start, queued " + (startMs - msg.getWhen()) + " ms ago");
             ((Runnable)msg.obj).run();
+            android.util.Log.d("TEMPQ", "task end, took " + (android.os.SystemClock.elapsedRealtime() - startMs) + " ms");
+        }
         return true;
     }
 
@@ -158,6 +162,7 @@ class InputLogicHandler implements Handler.Callback {
     }
 
     public void getSuggestedWords(final Runnable callback) {
+        android.util.Log.d("TEMPQ", "task queued");
         mNonUIThreadHandler.obtainMessage(MSG_GET_SUGGESTED_WORDS, callback).sendToTarget();
     }
 }

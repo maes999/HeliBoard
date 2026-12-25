@@ -95,6 +95,12 @@ LOCAL_LDFLAGS += -ldl
 # Avoid issues with reproducible builds, see https://gitlab.com/fdroid/rfp/-/issues/2662
 LOCAL_LDFLAGS += -Wl,--build-id=none
 
+# AddressSanitizer build, enabled with HELIUM_ASAN=1 (debugging only)
+ifeq ($(HELIUM_ASAN),1)
+LOCAL_CFLAGS += -fsanitize=address -fno-omit-frame-pointer -g -O1
+LOCAL_LDFLAGS += -fsanitize=address
+endif
+
 include $(BUILD_SHARED_LIBRARY)
 #################### Clean up the tmp vars
 include $(LOCAL_PATH)/CleanupNativeFileList.mk
